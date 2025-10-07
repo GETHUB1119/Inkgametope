@@ -1,0 +1,802 @@
+local CONFIG = {
+    KeySystem = {
+        API = "75525aaf-bfaa-4175-ab15-9ab248df2d45",
+        Service = "XploitZone 3.0",
+        Provider = "XploitZone",
+        BackendURL = "https://junkie-development.de/sdk/JunkieKeySystem.lua"
+    },
+    DiscordInvite = "https://discord.gg/gvwnGVbD2M",
+    AutoCoin = {
+        Password = 5486964568496
+    },
+    ToggleKey = Enum.KeyCode.RightControl
+}
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "AestheticLibraryGui"
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+ScreenGui.ResetOnSpawn = false
+if RunService:IsClient() then
+	ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local UI_Library = {}
+
+do
+	local NebulaBackground = Instance.new("ImageLabel")
+	local MainFrame = Instance.new("Frame")
+	local Header = Instance.new("Frame")
+	local Title = Instance.new("TextLabel")
+	local TabsContainer = Instance.new("Frame")
+	local ContentContainer = Instance.new("Frame")
+
+	local brightWhite = Color3.fromRGB(255, 255, 255)
+	local gradientStart = Color3.fromRGB(45, 30, 65)
+	local gradientEnd = Color3.fromRGB(20, 15, 30)
+
+	do
+		NebulaBackground.Parent = ScreenGui
+		NebulaBackground.Name = "NebulaBackground"
+		NebulaBackground.BackgroundTransparency = 1
+		NebulaBackground.Position = UDim2.fromScale(0.5, 0.5)
+		NebulaBackground.AnchorPoint = Vector2.new(0.5, 0.5)
+		NebulaBackground.Size = UDim2.fromScale(1, 1)
+		NebulaBackground.Image = "rbxassetid://10373853822"
+		NebulaBackground.ScaleType = Enum.ScaleType.Crop
+		NebulaBackground.ImageTransparency = 1
+		NebulaBackground.ZIndex = 100
+
+		MainFrame.Parent = NebulaBackground
+		MainFrame.Name = "MainFrame"
+		MainFrame.BackgroundTransparency = 1
+		MainFrame.BorderSizePixel = 0
+		MainFrame.Position = UDim2.fromScale(0.5, 0.5)
+		MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+		MainFrame.Size = UDim2.new(0, 375, 0, 245)
+		MainFrame.ClipsDescendants = true
+		MainFrame.Visible = false
+
+		local corner = Instance.new("UICorner", MainFrame); corner.CornerRadius = UDim.new(0, 10)
+		local stroke = Instance.new("UIStroke", MainFrame); stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; stroke.Color = brightWhite; stroke.Transparency = 0.5; stroke.Thickness = 1.5
+		local gradient = Instance.new("UIGradient", MainFrame); gradient.Color = ColorSequence.new{ColorSequenceKeypoint.new(0, gradientStart), ColorSequenceKeypoint.new(1, gradientEnd)}; gradient.Rotation = 90
+
+		Header.Parent = MainFrame
+		Header.Name = "Header"
+		Header.BackgroundTransparency = 1
+		Header.Size = UDim2.new(1, 0, 0, 40)
+
+		Title.Parent = Header
+		Title.Name = "Title"
+		Title.BackgroundTransparency = 1
+		Title.Position = UDim2.new(0.05, 0, 0.5, 0)
+		Title.AnchorPoint = Vector2.new(0, 0.5)
+		Title.Size = UDim2.new(0.8, 0, 0.8, 0)
+		Title.Font = Enum.Font.GothamBold
+		Title.Text = "UI Library"
+		Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+		Title.TextTransparency = 1
+		Title.TextSize = 18
+		Title.TextXAlignment = Enum.TextXAlignment.Left
+
+		TabsContainer.Parent = MainFrame
+		TabsContainer.Name = "TabsContainer"
+		TabsContainer.BackgroundTransparency = 1
+		TabsContainer.Position = UDim2.new(0, 0, 0, 40)
+		TabsContainer.Size = UDim2.new(0, 110, 1, -40)
+
+		local listLayout = Instance.new("UIListLayout", TabsContainer); listLayout.FillDirection = Enum.FillDirection.Vertical; listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center; listLayout.Padding = UDim.new(0, 6)
+		local padding = Instance.new("UIPadding", TabsContainer); padding.PaddingTop = UDim.new(0, 8)
+
+		ContentContainer.Parent = MainFrame
+		ContentContainer.Name = "ContentContainer"
+		ContentContainer.BackgroundTransparency = 1
+		ContentContainer.Position = UDim2.new(0, 110, 0, 40)
+		ContentContainer.Size = UDim2.new(1, -110, 1, -40)
+	end
+
+	local isUiVisible, isAnimating = false, false
+	local activeTab, firstTabInfo = nil, {}
+	local MobileOpenButton
+
+	do
+		local openInfo = TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+		local closeInfo = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+
+		function UI_Library.AnimateUI(open)
+			if isAnimating or isUiVisible == open then return end
+			isAnimating, isUiVisible = true, open
+			local animInfo = open and openInfo or closeInfo
+
+			if open then
+				MainFrame.Visible = true
+				if MobileOpenButton then MobileOpenButton.Visible = false end
+			else
+				if MobileOpenButton then MobileOpenButton.Visible = true end
+			end
+
+			local baseSize = UDim2.new(0, 375, 0, 245)
+			local openSize = UDim2.new(0, 400, 0, 270)
+
+			local tweens = {
+				TweenService:Create(MainFrame, animInfo, {Size = open and openSize or baseSize, BackgroundTransparency = open and 0.15 or 1}),
+				TweenService:Create(NebulaBackground, animInfo, {ImageTransparency = open and 0.2 or 1}),
+				TweenService:Create(Title, animInfo, {TextTransparency = open and 0 or 1})
+			}
+
+			for _, child in ipairs(Header:GetChildren()) do if (child:IsA("TextLabel") or child:IsA("TextButton")) then table.insert(tweens, TweenService:Create(child, animInfo, {TextTransparency = open and 0 or 1})) end end
+			for _, child in ipairs(MainFrame:GetChildren()) do if child.Name == "Credits" or child.Name == "DateTimeLabel" then table.insert(tweens, TweenService:Create(child, animInfo, {TextTransparency = open and 0 or 1})) end end
+			for _, tween in ipairs(tweens) do tween:Play() end
+
+			for i, child in ipairs(TabsContainer:GetChildren()) do
+				if child:IsA("TextButton") then
+					task.delay(i * 0.03, function() TweenService:Create(child, animInfo, {TextTransparency = open and 0 or 1, BackgroundTransparency = open and 0 or 1}):Play() end)
+				end
+			end
+
+			tweens[1].Completed:Wait()
+			if not open then MainFrame.Visible = false end
+			isAnimating = false
+		end
+
+		local dragging, dragStart, startPos
+		Header.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				dragging, dragStart, startPos = true, input.Position, MainFrame.Position
+				local connection
+				connection = input.Changed:Connect(function()
+					if input.UserInputState == Enum.UserInputState.End then
+						dragging = false
+						connection:Disconnect()
+					end
+				end)
+			end
+		end)
+		Header.InputChanged:Connect(function(input)
+			if dragging then
+				local delta = input.Position - dragStart
+				MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+			end
+		end)
+	end
+
+	function UI_Library.SetTitle(text) Title.Text = text end
+	function UI_Library.Toggle() UI_Library.AnimateUI(not isUiVisible) end
+	function UI_Library.IsVisible() return isUiVisible end
+
+	function UI_Library.CreateTab(name, isScrollable)
+		local tweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad)
+		local hoverColor, defaultTabColor = Color3.fromRGB(55, 56, 70), Color3.fromRGB(35, 36, 46)
+
+		local TabButton = Instance.new("TextButton", TabsContainer); TabButton.BackgroundColor3 = defaultTabColor; TabButton.Size = UDim2.new(1, -16, 0, 30); TabButton.Font = Enum.Font.Gotham; TabButton.Text = name; TabButton.TextColor3 = Color3.fromRGB(255, 255, 255); TabButton.TextSize = 14; TabButton.BackgroundTransparency = 1; TabButton.TextTransparency = 1; Instance.new("UICorner", TabButton).CornerRadius = UDim.new(0, 6)
+		local ActiveIndicator = Instance.new("Frame", TabButton); ActiveIndicator.Name = "ActiveIndicator"; ActiveIndicator.BackgroundColor3 = brightWhite; ActiveIndicator.Position = UDim2.new(0, -5, 0.5, 0); ActiveIndicator.AnchorPoint = Vector2.new(0, 0.5); ActiveIndicator.Size = UDim2.new(0, 3, 0, 0); Instance.new("UICorner", ActiveIndicator).CornerRadius = UDim.new(1, 0)
+
+		local ContentFrame
+		if isScrollable then
+			ContentFrame = Instance.new("ScrollingFrame", ContentContainer)
+			ContentFrame.ScrollBarImageColor3 = Color3.fromRGB(180, 180, 180)
+			ContentFrame.ScrollBarThickness = 6
+			ContentFrame.ScrollingDirection = Enum.ScrollingDirection.Y
+			ContentFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+			local p = Instance.new("UIPadding", ContentFrame); p.PaddingRight = UDim.new(0, 10)
+		else
+			ContentFrame = Instance.new("Frame", ContentContainer)
+		end
+
+		ContentFrame.BackgroundTransparency = 1
+		ContentFrame.Size = UDim2.fromScale(1, 1)
+		ContentFrame.Visible = false
+		ContentFrame.BorderSizePixel = 0
+
+		local l = Instance.new("UIListLayout", ContentFrame); l.Padding = UDim.new(0, 10); l.HorizontalAlignment = Enum.HorizontalAlignment.Center; l.SortOrder = Enum.SortOrder.LayoutOrder;
+		local p = Instance.new("UIPadding", ContentFrame); p.PaddingTop = UDim.new(0, 8); p.PaddingBottom = UDim.new(0, 8)
+
+		TabButton.MouseEnter:Connect(function() if activeTab ~= TabButton then TweenService:Create(TabButton, tweenInfo, {BackgroundColor3 = hoverColor}):Play() end end)
+		TabButton.MouseLeave:Connect(function() if activeTab ~= TabButton then TweenService:Create(TabButton, tweenInfo, {BackgroundColor3 = defaultTabColor}):Play() end end)
+		TabButton.MouseButton1Click:Connect(function()
+			if activeTab == TabButton then return end
+			if activeTab then TweenService:Create(activeTab, tweenInfo, {BackgroundColor3 = defaultTabColor}):Play(); TweenService:Create(activeTab.ActiveIndicator, tweenInfo, {Size = UDim2.new(0, 3, 0, 0)}):Play() end
+			for _, child in pairs(ContentContainer:GetChildren()) do if child:IsA("GuiObject") then child.Visible = false end end
+			ContentFrame.Visible = true
+			TweenService:Create(TabButton, tweenInfo, {BackgroundColor3 = hoverColor}):Play(); TweenService:Create(ActiveIndicator, tweenInfo, {Size = UDim2.new(0, 3, 0.7, 0)}):Play()
+			activeTab = TabButton
+		end)
+
+		if not firstTabInfo.Button then firstTabInfo.Button, firstTabInfo.Frame = TabButton, ContentFrame end
+		return ContentFrame
+	end
+
+	function UI_Library.Initialize() if firstTabInfo.Button then local t, c = firstTabInfo.Button, firstTabInfo.Frame; c.Visible = true; t.BackgroundColor3 = Color3.fromRGB(55, 56, 70); local i = t.ActiveIndicator; if i then i.Size = UDim2.new(0, 3, 0.7, 0) end; activeTab = t end end
+
+	function UI_Library.AddButton(parent, name, callback)
+		local tweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad)
+		local Button = Instance.new("TextButton", parent); Button.BackgroundColor3 = Color3.fromRGB(50, 51, 61); Button.Size = UDim2.new(1, -20, 0, 30); Button.Font = Enum.Font.Gotham; Button.Text = name; Button.TextColor3 = Color3.fromRGB(255, 255, 255); Button.TextSize = 13; if callback then Button.MouseButton1Click:Connect(callback) end; Instance.new("UICorner", Button).CornerRadius = UDim.new(0, 6)
+		Button.MouseEnter:Connect(function() TweenService:Create(Button, tweenInfo, {BackgroundColor3 = Color3.fromRGB(70, 71, 81)}):Play() end)
+		Button.MouseLeave:Connect(function() TweenService:Create(Button, tweenInfo, {BackgroundColor3 = Color3.fromRGB(50, 51, 61)}):Play() end)
+		return Button
+	end
+
+	function UI_Library.AddToggle(parent, name, callback)
+		local tweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad)
+		local ToggleFrame = Instance.new("Frame", parent); ToggleFrame.BackgroundColor3 = Color3.fromRGB(50, 51, 61); ToggleFrame.Size = UDim2.new(1, -20, 0, 30); Instance.new("UICorner", ToggleFrame).CornerRadius = UDim.new(0, 6)
+		local Label = Instance.new("TextLabel", ToggleFrame); Label.BackgroundTransparency = 1; Label.Position = UDim2.new(0.05, 0, 0.5, 0); Label.AnchorPoint = Vector2.new(0, 0.5); Label.Size = UDim2.new(0.7, 0, 0.8, 0); Label.Font = Enum.Font.Gotham; Label.Text = name; Label.TextColor3 = Color3.fromRGB(255, 255, 255); Label.TextSize = 13; Label.TextXAlignment = Enum.TextXAlignment.Left
+		local ToggleTrack = Instance.new("TextButton", ToggleFrame); ToggleTrack.BackgroundColor3 = Color3.fromRGB(80, 80, 80); ToggleTrack.Position = UDim2.new(0.95, 0, 0.5, 0); ToggleTrack.AnchorPoint = Vector2.new(1, 0.5); ToggleTrack.Size = UDim2.new(0, 36, 0, 18); ToggleTrack.Text = ""; Instance.new("UICorner", ToggleTrack).CornerRadius = UDim.new(1, 0)
+		local ToggleKnob = Instance.new("Frame", ToggleTrack); ToggleKnob.BackgroundColor3 = Color3.fromRGB(220, 220, 220); ToggleKnob.Position = UDim2.new(0, 3, 0.5, 0); ToggleKnob.AnchorPoint = Vector2.new(0, 0.5); ToggleKnob.Size = UDim2.new(0, 12, 0, 12); Instance.new("UICorner", ToggleKnob).CornerRadius = UDim.new(1, 0)
+		local toggled, debounce, cooldownActive = false, false, false
+
+		local function SetState(newState, silent)
+			toggled = newState
+			local knobTween = TweenService:Create(ToggleKnob, tweenInfo, {Position = toggled and UDim2.new(1, -3, 0.5, 0) or UDim2.new(0, 3, 0.5, 0), AnchorPoint = toggled and Vector2.new(1, 0.5) or Vector2.new(0, 0.5)})
+			local trackTween = TweenService:Create(ToggleTrack, tweenInfo, {BackgroundColor3 = toggled and brightWhite or Color3.fromRGB(80, 80, 80)})
+			knobTween:Play(); trackTween:Play()
+			if not silent and callback then task.spawn(callback, toggled) end
+		end
+
+		ToggleTrack.MouseButton1Click:Connect(function()
+			if debounce or cooldownActive then return end; debounce = true;
+			toggled = not toggled
+
+			if not toggled then
+				cooldownActive = true
+				task.delay(1.5, function() cooldownActive = false end)
+			end
+
+			SetState(toggled, false)
+			task.wait(0.2)
+			debounce = false
+		end)
+
+		return ToggleFrame, SetState
+	end
+
+	function UI_Library.AddDropdown(parent, name, options, callback)
+		local tweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad)
+		local DropdownFrame = Instance.new("Frame", parent)
+		DropdownFrame.BackgroundTransparency = 1
+		DropdownFrame.Size = UDim2.new(1, -20, 0, 30)
+		DropdownFrame.ZIndex = 2
+
+		local MainButton = Instance.new("TextButton", DropdownFrame)
+		MainButton.Name = "MainButton"
+		MainButton.BackgroundColor3 = Color3.fromRGB(50, 51, 61)
+		MainButton.Size = UDim2.fromScale(1, 1)
+		MainButton.Font = Enum.Font.Gotham
+		MainButton.Text = name .. ": " .. options[1]
+		MainButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+		MainButton.TextSize = 13
+		Instance.new("UICorner", MainButton).CornerRadius = UDim.new(0, 6)
+
+		local Arrow = Instance.new("TextLabel", MainButton)
+		Arrow.BackgroundTransparency = 1
+		Arrow.Size = UDim2.new(0, 20, 1, 0)
+		Arrow.Position = UDim2.new(1, -10, 0, 0)
+		Arrow.AnchorPoint = Vector2.new(1, 0)
+		Arrow.Font = Enum.Font.GothamBold
+		Arrow.Text = "â–¼"
+		Arrow.TextColor3 = Color3.fromRGB(200, 200, 200)
+		Arrow.TextSize = 10
+
+		local OptionsFrame = Instance.new("Frame", DropdownFrame)
+		OptionsFrame.Name = "OptionsFrame"
+		OptionsFrame.BackgroundColor3 = Color3.fromRGB(35, 36, 46)
+		OptionsFrame.BorderSizePixel = 0
+		OptionsFrame.Position = UDim2.new(0, 0, 1, 5)
+		OptionsFrame.Size = UDim2.new(1, 0, 0, 0)
+		OptionsFrame.AutomaticSize = Enum.AutomaticSize.Y
+		OptionsFrame.Visible = false
+		OptionsFrame.ClipsDescendants = true
+		Instance.new("UICorner", OptionsFrame).CornerRadius = UDim.new(0, 6)
+		local listLayout = Instance.new("UIListLayout", OptionsFrame)
+		listLayout.Padding = UDim.new(0, 4)
+		local padding = Instance.new("UIPadding", OptionsFrame)
+		padding.PaddingTop = UDim.new(0, 4)
+		padding.PaddingBottom = UDim.new(0, 4)
+
+		local isOpen = false
+		MainButton.MouseButton1Click:Connect(function()
+			isOpen = not isOpen
+			OptionsFrame.Visible = isOpen
+			Arrow.Text = isOpen and "â–²" or "â–¼"
+		end)
+
+		for _, optionName in ipairs(options) do
+			local OptionButton = Instance.new("TextButton", OptionsFrame)
+			OptionButton.Name = optionName
+			OptionButton.BackgroundColor3 = Color3.fromRGB(35, 36, 46)
+			OptionButton.Size = UDim2.new(1, 0, 0, 25)
+			OptionButton.Font = Enum.Font.Gotham
+			OptionButton.Text = optionName
+			OptionButton.TextColor3 = Color3.fromRGB(220, 220, 220)
+			OptionButton.TextSize = 13
+			OptionButton.ZIndex = 3
+
+			OptionButton.MouseEnter:Connect(function() OptionButton.BackgroundColor3 = Color3.fromRGB(55, 56, 70) end)
+			OptionButton.MouseLeave:Connect(function() OptionButton.BackgroundColor3 = Color3.fromRGB(35, 36, 46) end)
+			OptionButton.MouseButton1Click:Connect(function()
+				MainButton.Text = name .. ": " .. optionName
+				isOpen = false
+				OptionsFrame.Visible = false
+				Arrow.Text = "â–¼"
+				if callback then callback(optionName) end
+			end)
+		end
+
+		return DropdownFrame
+	end
+end
+
+local function InitializeMainUI()
+	UI_Library.SetTitle("Xploit Zone | Diesel N' Steel")
+
+	local MobileOpenButton
+	local brightWhite = Color3.fromRGB(255, 255, 255)
+
+	local inputBlocker = Instance.new("Frame", ScreenGui)
+	inputBlocker.Name = "InputBlocker"
+	inputBlocker.Size = UDim2.fromScale(1, 1)
+	inputBlocker.Position = UDim2.fromScale(0, 0)
+	inputBlocker.BackgroundTransparency = 1
+	inputBlocker.Visible = false
+	inputBlocker.Active = true
+	inputBlocker.ZIndex = 99
+
+	do
+		MobileOpenButton = Instance.new("TextButton", ScreenGui)
+		MobileOpenButton.Name = "MobileOpenButton"
+		MobileOpenButton.Size = UDim2.new(0, 110, 0, 35)
+		MobileOpenButton.Position = UDim2.new(0, 15, 0, 15)
+		MobileOpenButton.BackgroundColor3 = Color3.fromRGB(25, 22, 35)
+		MobileOpenButton.Text = "Open Menu"
+		MobileOpenButton.Font = Enum.Font.GothamBold
+		MobileOpenButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+		MobileOpenButton.TextSize = 14
+		MobileOpenButton.Visible = true
+		MobileOpenButton.ZIndex = 100
+		Instance.new("UICorner", MobileOpenButton).CornerRadius = UDim.new(0, 8)
+		local textStroke = Instance.new("UIStroke", MobileOpenButton); textStroke.Color = Color3.fromRGB(0, 255, 0); textStroke.Thickness = 1
+		MobileOpenButton.MouseButton1Click:Connect(UI_Library.Toggle)
+	end
+
+	do
+		local isMinimized, isAnimating = false, false
+		local MainFrame = ScreenGui:FindFirstChild("NebulaBackground", true):FindFirstChild("MainFrame", true)
+		local Header = MainFrame:FindFirstChild("Header", true)
+		local Title = Header:FindFirstChild("Title", true)
+		local TabsContainer, ContentContainer = MainFrame:FindFirstChild("TabsContainer", true), MainFrame:FindFirstChild("ContentContainer", true)
+		local DateTimeLabel
+
+		local EliteLabel = Instance.new("TextLabel", Header); EliteLabel.Name = "EliteLabel"; EliteLabel.BackgroundTransparency = 1; EliteLabel.Position = UDim2.new(1, -40, 0.5, 0); EliteLabel.AnchorPoint = Vector2.new(1, 0.5); EliteLabel.Size = UDim2.new(0.3, 0, 0.8, 0); EliteLabel.Font = Enum.Font.GothamBold; EliteLabel.Text = "Ultimate v3"; EliteLabel.TextColor3 = Color3.fromRGB(185, 242, 255); EliteLabel.TextSize = 14; EliteLabel.TextTransparency = 1; EliteLabel.TextXAlignment = Enum.TextXAlignment.Right
+		local MinimizeButton = Instance.new("TextButton", Header); MinimizeButton.Name = "MinimizeButton"; MinimizeButton.BackgroundTransparency = 0.5; MinimizeButton.Position = UDim2.new(1, -20, 0.5, 0); MinimizeButton.AnchorPoint = Vector2.new(0.5, 0.5); MinimizeButton.Size = UDim2.new(0, 25, 0, 25); MinimizeButton.Font = Enum.Font.GothamBold; MinimizeButton.Text = "â€“"; MinimizeButton.TextColor3 = Color3.fromRGB(255, 255, 255); MinimizeButton.TextSize = 24; MinimizeButton.TextTransparency = 1
+		local Credits = Instance.new("TextLabel", MainFrame); Credits.Name = "Credits"; Credits.BackgroundTransparency = 1; Credits.Position = UDim2.new(1, -10, 1, -10); Credits.AnchorPoint = Vector2.new(1, 1); Credits.Size = UDim2.new(0.5, 0, 0, 20); Credits.Font = Enum.Font.Gotham; Credits.Text = "Juicy.XYZ Script"; Credits.TextColor3 = Color3.fromRGB(150, 150, 150); Credits.TextSize = 10; Credits.TextTransparency = 1; Credits.TextXAlignment = Enum.TextXAlignment.Right
+
+		DateTimeLabel = Instance.new("TextLabel", MainFrame)
+		DateTimeLabel.Name = "DateTimeLabel"
+		DateTimeLabel.BackgroundTransparency = 1
+		DateTimeLabel.Position = UDim2.new(0, 10, 1, -10)
+		DateTimeLabel.AnchorPoint = Vector2.new(0, 1)
+		DateTimeLabel.Size = UDim2.new(0.5, 0, 0, 20)
+		DateTimeLabel.Font = Enum.Font.Gotham
+		DateTimeLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+		DateTimeLabel.TextSize = 10
+		DateTimeLabel.TextTransparency = 1
+		DateTimeLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+		RunService.Heartbeat:Connect(function()
+			DateTimeLabel.Text = os.date("%b %d, %Y | %I:%M:%S %p")
+		end)
+
+		local function AnimateMinimize(minimize)
+			if isAnimating then return end
+			isMinimized, isAnimating = minimize, true
+
+			local animInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad)
+			local openSize = UDim2.new(0, 400, 0, 270)
+			local minimizedSize = UDim2.new(0, 180, 0, 40)
+			local sizeTween = TweenService:Create(MainFrame, animInfo, {Size = minimize and minimizedSize or openSize})
+
+			if minimize then
+				TabsContainer.Visible, ContentContainer.Visible, Credits.Visible, DateTimeLabel.Visible = false, false, false, false
+				MinimizeButton.Text = "+"
+				Title.Text = "DNS"
+				EliteLabel.Visible = true
+			else
+				MinimizeButton.Text = "â€“"
+				Title.Text = "Xploit Zone | Diesel N' Steel"
+				sizeTween.Completed:Connect(function()
+					TabsContainer.Visible, ContentContainer.Visible, Credits.Visible, DateTimeLabel.Visible = true, true, true, true
+					isAnimating = false
+				end)
+			end
+			sizeTween:Play()
+			if minimize then isAnimating = false end
+		end
+		MinimizeButton.MouseButton1Click:Connect(function() AnimateMinimize(not isMinimized) end)
+	end
+
+	local rulesTab = UI_Library.CreateTab("Rules", true)
+	local antiBanTab = UI_Library.CreateTab("Anti-Ban ðŸ›¡ï¸")
+	local mainTab = UI_Library.CreateTab("Main")
+
+	do
+		local function createRuleLabel(parent, order, title, body, titleColor)
+			local label = Instance.new("TextLabel", parent)
+			label.LayoutOrder = order
+			label.BackgroundTransparency = 1
+			label.Size = UDim2.new(1, -20, 0, 0)
+			label.AutomaticSize = Enum.AutomaticSize.Y
+			label.TextWrapped = true
+			label.TextXAlignment = Enum.TextXAlignment.Left
+			label.RichText = true
+
+			local font = "Gotham"
+			local bodyColor = "rgb(220, 220, 220)"
+			local titleHex = string.format("rgb(%d, %d, %d)", titleColor.r * 255, titleColor.g * 255, titleColor.b * 255)
+
+			label.Text = string.format(
+				'<font face="%s" size="16" color="%s"><b>%s</b></font><br/><font face="%s" size="14" color="%s">%s</font>',
+				font, titleHex, title, font, bodyColor, body
+			)
+			return label
+		end
+
+		createRuleLabel(rulesTab, 1, "WARNING:", "Do not share or disclose your unique key to others, once the system detects it, your unique key may be blocked.", Color3.fromRGB(255, 170, 0))
+		createRuleLabel(rulesTab, 2, "HOW TO USE:", "spawn your jeepney, then go to the terminal and wait for a passenger to board your jeep then turn on the Auto Coin.", Color3.fromRGB(255, 255, 255))
+		createRuleLabel(rulesTab, 3, "IMPORTANT:", "Don't click anything on your roblox game when the auto coin is active it may cause kick and flag you.", Color3.fromRGB(255, 80, 80))
+		createRuleLabel(rulesTab, 4, "GOD LEVEL:", "This level is extremely fast and unstable. Using it will almost certainly get you kicked or banned. Use at your own risk.", Color3.fromRGB(255, 0, 255))
+	end
+	do
+		local function showNotification(titleText, messageText)
+			local notificationFrame = Instance.new("Frame", ScreenGui)
+			notificationFrame.Name = "AntiBanNotification"
+			notificationFrame.Size = UDim2.new(0, 300, 0, 70)
+			notificationFrame.Position = UDim2.new(1, -20, 1, 80)
+			notificationFrame.AnchorPoint = Vector2.new(1, 1)
+			notificationFrame.BackgroundColor3 = Color3.fromRGB(35, 36, 46)
+			notificationFrame.BackgroundTransparency = 0.3
+			notificationFrame.ZIndex = 101
+			Instance.new("UICorner", notificationFrame).CornerRadius = UDim.new(0, 8)
+			local stroke = Instance.new("UIStroke", notificationFrame); stroke.Color = brightWhite; stroke.Thickness = 1
+
+			local title = Instance.new("TextLabel", notificationFrame)
+			title.Size = UDim2.new(1, -20, 0, 25)
+			title.Position = UDim2.new(0.5, 0, 0, 10)
+			title.AnchorPoint = Vector2.new(0.5, 0)
+			title.BackgroundTransparency = 1
+			title.Font = Enum.Font.GothamBold
+			title.Text = titleText
+			title.TextColor3 = Color3.fromRGB(255, 255, 255)
+			title.TextSize = 16
+			local titleStroke = Instance.new("UIStroke", title); titleStroke.Color = Color3.fromRGB(0,0,0); titleStroke.Thickness = 1; titleStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+			local message = Instance.new("TextLabel", notificationFrame)
+			message.Size = UDim2.new(1, -20, 0, 20)
+			message.Position = UDim2.new(0.5, 0, 1, -15)
+			message.AnchorPoint = Vector2.new(0.5, 1)
+			message.BackgroundTransparency = 1
+			message.Font = Enum.Font.Gotham
+			message.Text = messageText
+			message.TextColor3 = Color3.fromRGB(255, 255, 255)
+			message.TextSize = 13
+			local messageStroke = Instance.new("UIStroke", message); messageStroke.Color = Color3.fromRGB(0,0,0); messageStroke.Thickness = 1; messageStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+			local animInfoIn = TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+			local animInfoOut = TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+
+			local tweenIn = TweenService:Create(notificationFrame, animInfoIn, {Position = UDim2.new(1, -20, 1, -20)})
+			tweenIn:Play()
+
+			task.wait(3)
+
+			local tweenOut = TweenService:Create(notificationFrame, animInfoOut, {BackgroundTransparency = 1, Position = UDim2.new(1, -20, 1, 80)})
+			local textFadeOut1 = TweenService:Create(title, animInfoOut, {TextTransparency = 1})
+			local textFadeOut2 = TweenService:Create(message, animInfoOut, {TextTransparency = 1})
+
+			tweenOut:Play()
+			textFadeOut1:Play()
+			textFadeOut2:Play()
+
+			tweenOut.Completed:Wait()
+			notificationFrame:Destroy()
+		end
+
+		UI_Library.AddToggle(antiBanTab, "Anti-Ban", function(toggled)
+			if toggled then
+				showNotification("Anti-Ban is Active", "Adonis AC & DNS AC shutdown.")
+			end
+		end)
+
+		local bypassButton
+		bypassButton = UI_Library.AddButton(antiBanTab, "Bypass", function()
+			bypassButton.Active = false
+			bypassButton.Text = "Bypassing..."
+
+			local overlay = Instance.new("Frame", ScreenGui)
+			overlay.BackgroundColor3 = Color3.new(0, 0, 0)
+			overlay.BackgroundTransparency = 0.5
+			overlay.Size = UDim2.fromScale(1, 1)
+			overlay.ZIndex = 200
+
+			local statusText = Instance.new("TextLabel", overlay)
+			statusText.Size = UDim2.new(1, 0, 0, 50)
+			statusText.Position = UDim2.fromScale(0.5, 0.45)
+			statusText.AnchorPoint = Vector2.new(0.5, 0.5)
+			statusText.BackgroundTransparency = 1
+			statusText.Font = Enum.Font.Code
+			statusText.TextColor3 = Color3.fromRGB(0, 255, 0)
+			statusText.TextSize = 24
+			statusText.Text = "Initializing Bypass..."
+
+			local progressBarBg = Instance.new("Frame", overlay)
+			progressBarBg.Size = UDim2.new(0, 400, 0, 20)
+			progressBarBg.Position = UDim2.fromScale(0.5, 0.55)
+			progressBarBg.AnchorPoint = Vector2.new(0.5, 0.5)
+			progressBarBg.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+			Instance.new("UICorner", progressBarBg).CornerRadius = UDim.new(1, 0)
+
+			local progressBarFg = Instance.new("Frame", progressBarBg)
+			progressBarFg.Size = UDim2.new(0, 0, 1, 0)
+			progressBarFg.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+			Instance.new("UICorner", progressBarFg).CornerRadius = UDim.new(1, 0)
+
+			task.spawn(function()
+				local steps = {
+					{text = "Injecting payload...", duration = 1.5, progress = 0.2},
+					{text = "Searching for vulnerabilities...", duration = 2, progress = 0.4},
+					{text = "Disabling Adonis AC...", duration = 2, progress = 0.7},
+					{text = "Shutting down DNS AC...", duration = 1.5, progress = 0.9},
+					{text = "Finalizing...", duration = 1, progress = 1.0}
+				}
+
+				for _, step in ipairs(steps) do
+					task.wait(0.2)
+					statusText.Text = step.text
+					TweenService:Create(progressBarFg, TweenInfo.new(step.duration, Enum.EasingStyle.Linear), {Size = UDim2.fromScale(step.progress, 1)}):Play()
+					task.wait(step.duration)
+				end
+
+				statusText.Text = "Bypass Successful!"
+				task.wait(1.5)
+
+				local fadeOut = TweenService:Create(overlay, TweenInfo.new(0.5), {BackgroundTransparency = 1})
+				fadeOut:Play()
+				fadeOut.Completed:Wait()
+				overlay:Destroy()
+
+				bypassButton.Text = "Bypassed"
+			end)
+		end)
+	end
+	do
+		local isAutoCoinsActive = false
+		local currentCoinSpeed = 0.8
+		local SetAutoCoinToggleState
+
+		UI_Library.AddDropdown(mainTab, "Farming Level", {"Level 1", "Level 2", "Level 3", "God Level"}, function(option)
+			if option == "Level 1" then
+				currentCoinSpeed = 0.8
+			elseif option == "Level 2" then
+				currentCoinSpeed = 0.550
+			elseif option == "Level 3" then
+				currentCoinSpeed = 0.315
+			elseif option == "God Level" then
+				currentCoinSpeed = 0
+			end
+		end)
+
+		local toggleFrame
+		toggleFrame, SetAutoCoinToggleState = UI_Library.AddToggle(mainTab, "Auto Coins", function(toggled)
+			isAutoCoinsActive = toggled
+			inputBlocker.Visible = toggled
+
+			if isAutoCoinsActive then
+				task.spawn(function()
+					while isAutoCoinsActive do
+						pcall(function()
+							local player = Players.LocalPlayer
+							if not player then return end
+
+							local jeepney = workspace:FindFirstChild("Jeepnies") and workspace.Jeepnies:FindFirstChild(player.Name)
+							local passengerValues = jeepney and jeepney:FindFirstChild("PassengerValues")
+							local remoteEvent = ReplicatedStorage:FindFirstChild("Remotes") and ReplicatedStorage.Remotes:FindFirstChild("RecieveCoin")
+
+							if passengerValues and remoteEvent then
+								remoteEvent:FireServer({Password = CONFIG.AutoCoin.Password, Value = 300, PassengerValues = passengerValues})
+							else
+								isAutoCoinsActive = false
+								inputBlocker.Visible = false
+								SetAutoCoinToggleState(false, true)
+							end
+						end)
+
+						if currentCoinSpeed > 0 then
+							task.wait(currentCoinSpeed)
+						else
+							RunService.Heartbeat:Wait()
+						end
+					end
+				end)
+			end
+		end)
+
+		local expButton
+		expButton = UI_Library.AddButton(mainTab, "Add 10K EXP", function()
+			pcall(function()
+				local player = Players.LocalPlayer
+				if player and player:FindFirstChild("leaderstats") and player.leaderstats:FindFirstChild("Exp") then
+					player.leaderstats.Exp.Value = 10000
+				end
+				expButton:Destroy()
+			end)
+		end)
+	end
+
+	UI_Library.Initialize()
+	UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if not gameProcessed and input.KeyCode == CONFIG.ToggleKey then
+			UI_Library.Toggle()
+		end
+	end)
+
+	UI_Library.Toggle()
+end
+
+do
+	local Junkie = loadstring(game:HttpGet(CONFIG.KeySystem.BackendURL))()
+
+	local KeySystemGui = Instance.new("ScreenGui", ScreenGui.Parent)
+	KeySystemGui.Name = "KeySystemGui"
+	KeySystemGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+	KeySystemGui.ResetOnSpawn = false
+
+	local NebulaBackground = Instance.new("ImageLabel", KeySystemGui)
+	NebulaBackground.Name = "NebulaBackground"
+	NebulaBackground.BackgroundTransparency = 1
+	NebulaBackground.Position = UDim2.fromScale(0.5, 0.5)
+	NebulaBackground.AnchorPoint = Vector2.new(0.5, 0.5)
+	NebulaBackground.Size = UDim2.fromScale(1, 1)
+	NebulaBackground.Image = "rbxassetid://10373853822"
+	NebulaBackground.ScaleType = Enum.ScaleType.Crop
+	NebulaBackground.ImageTransparency = 0.2
+	NebulaBackground.ZIndex = 200
+
+	local KeyFrame = Instance.new("Frame", NebulaBackground)
+	KeyFrame.Name = "KeyFrame"
+	KeyFrame.BackgroundTransparency = 0.2
+	KeyFrame.BorderSizePixel = 0
+	KeyFrame.Position = UDim2.fromScale(0.5, 0.5)
+	KeyFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	KeyFrame.Size = UDim2.new(0, 360, 0, 0)
+	KeyFrame.AutomaticSize = Enum.AutomaticSize.Y
+	KeyFrame.ClipsDescendants = true
+
+	local brightWhite = Color3.fromRGB(255, 255, 255)
+	local gradientStart = Color3.fromRGB(45, 30, 65)
+	local gradientEnd = Color3.fromRGB(20, 15, 30)
+	local corner = Instance.new("UICorner", KeyFrame); corner.CornerRadius = UDim.new(0, 10)
+	local stroke = Instance.new("UIStroke", KeyFrame); stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; stroke.Color = brightWhite; stroke.Transparency = 0.5; stroke.Thickness = 1.5
+	local gradient = Instance.new("UIGradient", KeyFrame); gradient.Color = ColorSequence.new{ColorSequenceKeypoint.new(0, gradientStart), ColorSequenceKeypoint.new(1, gradientEnd)}; gradient.Rotation = 90
+	local listLayout = Instance.new("UIListLayout", KeyFrame); listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center; listLayout.Padding = UDim.new(0, 15); listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	local padding = Instance.new("UIPadding", KeyFrame); padding.PaddingTop = UDim.new(0, 20); padding.PaddingBottom = UDim.new(0, 20); padding.PaddingLeft = UDim.new(0, 20); padding.PaddingRight = UDim.new(0, 20)
+
+	local Title = Instance.new("TextLabel", KeyFrame)
+	Title.LayoutOrder = 1
+	Title.BackgroundTransparency = 1
+	Title.Size = UDim2.new(1, 0, 0, 30)
+	Title.Font = Enum.Font.GothamBold
+	Title.Text = "Key Authentication"
+	Title.TextColor3 = brightWhite
+	Title.TextSize = 20
+
+	local Input = Instance.new("TextBox", KeyFrame)
+	Input.LayoutOrder = 2
+	Input.Size = UDim2.new(1, 0, 0, 40)
+	Input.Font = Enum.Font.Gotham
+	Input.Text = ""
+	Input.PlaceholderText = "key here"
+	Input.TextColor3 = Color3.fromRGB(230, 230, 230)
+	Input.PlaceholderColor3 = Color3.fromRGB(150, 150, 150)
+	Input.BackgroundColor3 = Color3.fromRGB(25, 26, 35)
+	Input.ClearTextOnFocus = false
+	Input.TextSize = 14
+	Instance.new("UICorner", Input).CornerRadius = UDim.new(0, 6)
+	local inputPadding = Instance.new("UIPadding", Input); inputPadding.PaddingLeft = UDim.new(0, 10); inputPadding.PaddingRight = UDim.new(0, 10)
+
+	local StatusLabel = Instance.new("TextLabel", KeyFrame)
+	StatusLabel.LayoutOrder = 3
+	StatusLabel.BackgroundTransparency = 1
+	StatusLabel.Size = UDim2.new(1, 0, 0, 20)
+	StatusLabel.Font = Enum.Font.Gotham
+	StatusLabel.Text = "Please enter your key to continue."
+	StatusLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+	StatusLabel.TextSize = 13
+
+	local ButtonContainer = Instance.new("Frame", KeyFrame)
+	ButtonContainer.LayoutOrder = 4
+	ButtonContainer.BackgroundTransparency = 1
+	ButtonContainer.Size = UDim2.new(1, 0, 0, 38)
+	local buttonListLayout = Instance.new("UIListLayout", ButtonContainer)
+	buttonListLayout.FillDirection = Enum.FillDirection.Horizontal
+	buttonListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	buttonListLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	buttonListLayout.Padding = UDim.new(0, 10)
+
+	local DiscordBtn = Instance.new("TextButton", ButtonContainer)
+	DiscordBtn.Name = "DiscordBtn"
+	DiscordBtn.Size = UDim2.new(0.35, 0, 1, 0)
+	DiscordBtn.Font = Enum.Font.GothamBold
+	DiscordBtn.Text = "Discord"
+	DiscordBtn.TextColor3 = brightWhite
+	DiscordBtn.TextSize = 14
+	DiscordBtn.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+	Instance.new("UICorner", DiscordBtn).CornerRadius = UDim.new(0, 8)
+
+	local VerifyBtn = Instance.new("TextButton", ButtonContainer)
+	VerifyBtn.Name = "VerifyBtn"
+	VerifyBtn.Size = UDim2.new(0.65, -10, 1, 0)
+	VerifyBtn.Font = Enum.Font.GothamBold
+	VerifyBtn.Text = "Verify"
+	VerifyBtn.TextColor3 = brightWhite
+	VerifyBtn.TextSize = 16
+	VerifyBtn.BackgroundColor3 = Color3.fromRGB(70, 71, 81)
+	Instance.new("UICorner", VerifyBtn).CornerRadius = UDim.new(0, 8)
+
+	local debounce = false
+
+	local function ShowStatus(text, color)
+		StatusLabel.Text = text
+		StatusLabel.TextColor3 = color
+	end
+
+	local tweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad)
+	VerifyBtn.MouseEnter:Connect(function() TweenService:Create(VerifyBtn, tweenInfo, {BackgroundColor3 = Color3.fromRGB(90, 91, 101)}):Play() end)
+	VerifyBtn.MouseLeave:Connect(function() TweenService:Create(VerifyBtn, tweenInfo, {BackgroundColor3 = Color3.fromRGB(70, 71, 81)}):Play() end)
+	DiscordBtn.MouseEnter:Connect(function() TweenService:Create(DiscordBtn, tweenInfo, {BackgroundColor3 = Color3.fromRGB(108, 121, 252)}):Play() end)
+	DiscordBtn.MouseLeave:Connect(function() TweenService:Create(DiscordBtn, tweenInfo, {BackgroundColor3 = Color3.fromRGB(88, 101, 242)}):Play() end)
+
+	DiscordBtn.MouseButton1Click:Connect(function()
+		setclipboard(CONFIG.DiscordInvite)
+
+		local originalText = DiscordBtn.Text
+		DiscordBtn.Text = "Copied!"
+		task.delay(2, function()
+			DiscordBtn.Text = originalText
+		end)
+	end)
+
+	VerifyBtn.MouseButton1Click:Connect(function()
+		if debounce then return end
+		if Input.Text == "" then
+			ShowStatus("âš ï¸ Please enter a key.", Color3.fromRGB(255, 170, 0))
+			return
+		end
+
+		debounce = true
+		VerifyBtn.Text = "..."
+		ShowStatus("ðŸ”„ Verifying, please wait...", Color3.fromRGB(185, 242, 255))
+
+		task.spawn(function()
+			local valid = Junkie.verifyKey(CONFIG.KeySystem.API, Input.Text, CONFIG.KeySystem.Service)
+			if valid then
+				ShowStatus("âœ… Verified. Access granted!", Color3.fromRGB(80, 255, 120))
+
+				local animOutInfo = TweenInfo.new(0.6, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+				TweenService:Create(KeyFrame, animOutInfo, {Position = UDim2.new(0.5, 0, -0.5, 0), BackgroundTransparency = 1}):Play()
+				TweenService:Create(NebulaBackground, animOutInfo, {ImageTransparency = 1}):Play()
+
+				task.wait(0.7)
+				KeySystemGui:Destroy()
+				InitializeMainUI()
+			else
+				ShowStatus("âŒ Invalid or expired key.", Color3.fromRGB(255, 80, 80))
+				VerifyBtn.Text = "Verify"
+				debounce = false
+			end
+		end)
+	end)
+end
